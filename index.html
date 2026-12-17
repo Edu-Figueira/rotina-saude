@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Rotina Saudável</title>
+  <style>
+    :root {
+      --bg: #12151e;
+      --card: #1c2230;
+      --accent: #4ade80;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --nav-bg: #0d1017;
+      --border: #2a3347;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 72px;
+    }
+
+    header {
+      text-align: center;
+      padding: 16px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+    }
+
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+
+    .screen {
+      display: none;
+      width: 100%;
+      max-width: 380px;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 16px;
+    }
+
+    .screen.active { display: flex; }
+
+    /* Home: Homenzinho estilo 64 bits */
+    .sprite-box {
+      width: 220px;
+      height: 220px;
+      background: var(--card);
+      border: 3px solid var(--border);
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .sprite-box svg {
+      width: 180px;
+      height: 180px;
+      image-rendering: pixelated;
+    }
+
+    .metric-subtle {
+      font-size: 0.95rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.04em;
+    }
+
+    .status-label {
+      font-size: 0.85rem;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    /* Tela 2: Nota da Caminhada */
+    .nota-destaque {
+      font-size: 2.3rem;
+      font-weight: 800;
+      color: var(--accent);
+      background: var(--card);
+      border: 3px solid var(--border);
+      border-radius: 16px;
+      padding: 40px 24px;
+      width: 100%;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Tela 3: Calculadora de Minutos */
+    .calc-card {
+      width: 100%;
+      background: var(--card);
+      border: 3px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .calc-display {
+      background: #0a1410;
+      color: #4ade80;
+      font-family: "Courier New", monospace;
+      font-size: 2rem;
+      font-weight: bold;
+      text-align: right;
+      padding: 16px;
+      border-radius: 8px;
+      border: 2px solid #264034;
+      min-height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      text-align: left;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .field input[type="time"] {
+      background: var(--bg);
+      color: var(--text);
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 1.25rem;
+      font-family: "Courier New", monospace;
+      text-align: center;
+    }
+
+    .btn-calc {
+      margin-top: 6px;
+      background: var(--accent);
+      color: #09130d;
+      border: none;
+      border-radius: 10px;
+      padding: 14px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-calc:active { transform: scale(0.98); }
+
+    .btn-refresh {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    /* Rodapé fixo */
+    nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 64px;
+      background: var(--nav-bg);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    nav button {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 0.8rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+
+    nav button.active {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    nav button span.icon { font-size: 1.25rem; }
+  </style>
+</head>
+<body>
+
+  <header id="page-title">Média Calórica</header>
+
+  <main>
+    <!-- TELA 1: HOME -->
+    <section id="screen-home" class="screen active">
+      <div class="sprite-box" id="avatar-box"></div>
+      <div class="status-label" id="cal-status">Carregando dados...</div>
+      <div class="metric-subtle" id="cal-avg">----.--</div>
+      <button class="btn-refresh" onclick="carregarDados()">Atualizar dados</button>
+    </section>
+
+    <!-- TELA 2: ATIVIDADE FÍSICA -->
+    <section id="screen-walk" class="screen">
+      <div class="nota-destaque" id="walk-nota">—</div>
+      <div class="metric-subtle" id="walk-avg">--.--</div>
+      <button class="btn-refresh" onclick="carregarDados()">Atualizar dados</button>
+    </section>
+
+    <!-- TELA 3: CALCULADORA DE MINUTOS -->
+    <section id="screen-calc" class="screen">
+      <div class="calc-card">
+        <div class="calc-display" id="calc-result">0 min</div>
+        <div class="field">
+          <label for="sleep-start">Fui dormir:</label>
+          <input type="time" id="sleep-start" value="23:00" />
+        </div>
+        <div class="field">
+          <label for="sleep-end">Acordei:</label>
+          <input type="time" id="sleep-end" value="07:00" />
+        </div>
+        <button class="btn-calc" onclick="calcularMinutos()">Calcular</button>
+      </div>
+    </section>
+  </main>
+
+  <nav>
+    <button class="active" data-target="screen-home" data-title="Média Calórica">
+      <span class="icon">🏠</span>
+      <span>Home</span>
+    </button>
+    <button data-target="screen-walk" data-title="Média de Caminhada">
+      <span class="icon">🚶</span>
+      <span>Caminhada</span>
+    </button>
+    <button data-target="screen-calc" data-title="Calculadora de Minutos">
+      <span class="icon">🧮</span>
+      <span>Minutos</span>
+    </button>
+  </nav>
+
+  <script>
+    // COLE AQUI O LINK CSV DA SUA PLANILHA PUBLICADA
+    const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRF3qcYrca1CW4cEXm8Oz-uieb1nkW-6mZJ49Vj11Km-GyW-6BAQ44S0PBr1wCKFaaL-hv0vXlJYfff/pub?gid=1762839828&single=true&output=csv";
+
+    const ESCALA_NOTA = {
+      1: "Melhor que nada",
+      2: "Regular",
+      3: "Bom",
+      4: "Bom+",
+      5: "Bom++",
+      6: "Muito bom",
+      7: "Muito bom+",
+      8: "Muito bom++",
+      9: "Ótimo",
+      10: "Ótimo+",
+      11: "Ótimo++",
+      12: "Excelente",
+      13: "Excelente+",
+      14: "Perfeito"
+    };
+
+    // Desenhos SVG em estilo retrô/pixelado para as 4 faixas calóricas
+    function getAvatarSVG(tipo) {
+      // magro | esbelto_feliz | esbelto_serio | gordo
+      let bodyW = 24, bodyX = 20, face = "";
+      if (tipo === "magro") {
+        bodyW = 14; bodyX = 25;
+        face = `<rect x="27" y="18" width="2" height="2" fill="#111"/>
+                <rect x="35" y="18" width="2" height="2" fill="#111"/>
+                <rect x="29" y="23" width="6" height="2" fill="#111"/>`;
+      } else if (tipo === "esbelto_feliz") {
+        bodyW = 22; bodyX = 21;
+        face = `<rect x="27" y="17" width="2" height="3" fill="#111"/>
+                <rect x="35" y="17" width="2" height="3" fill="#111"/>
+                <rect x="27" y="22" width="2" height="2" fill="#111"/>
+                <rect x="29" y="24" width="6" height="2" fill="#111"/>
+                <rect x="35" y="22" width="2" height="2" fill="#111"/>`;
+      } else if (tipo === "esbelto_serio") {
+        bodyW = 22; bodyX = 21;
+        face = `<rect x="26" y="16" width="4" height="1" fill="#111"/>
+                <rect x="34" y="16" width="4" height="1" fill="#111"/>
+                <rect x="27" y="18" width="2" height="2" fill="#111"/>
+                <rect x="35" y="18" width="2" height="2" fill="#111"/>
+                <rect x="28" y="23" width="8" height="2" fill="#111"/>`;
+      } else { // gordo
+        bodyW = 36; bodyX = 14;
+        face = `<rect x="27" y="18" width="2" height="2" fill="#111"/>
+                <rect x="35" y="18" width="2" height="2" fill="#111"/>
+                <rect x="28" y="23" width="8" height="2" fill="#111"/>`;
+      }
+
+      const armL = bodyX - 6;
+      const armR = bodyX + bodyW;
+
+      return `
+        <svg viewBox="0 0 64 64" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">
+          <!-- Fundo piso retrô -->
+          <rect x="8" y="54" width="48" height="4" fill="#2a3347"/>
+          <!-- Cabelo -->
+          <rect x="24" y="10" width="16" height="4" fill="#5c3a21"/>
+          <!-- Cabeça -->
+          <rect x="24" y="14" width="16" height="14" fill="#f1c27d"/>
+          ${face}
+          <!-- Tronco / Camiseta -->
+          <rect x="${bodyX}" y="28" width="${bodyW}" height="18" fill="${tipo === 'esbelto_feliz' ? '#4ade80' : '#3b82f6'}"/>
+          <!-- Braços -->
+          <rect x="${armL}" y="28" width="6" height="14" fill="#f1c27d"/>
+          <rect x="${armR}" y="28" width="6" height="14" fill="#f1c27d"/>
+          <!-- Pernas -->
+          <rect x="23" y="46" width="7" height="8" fill="#1e293b"/>
+          <rect x="34" y="46" width="7" height="8" fill="#1e293b"/>
+        </svg>
+      `;
+    }
+
+    // Navegação do rodapé
+    document.querySelectorAll("nav button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.target).classList.add("active");
+        document.getElementById("page-title").textContent = btn.dataset.title;
+      });
+    });
+
+    // Parser simples de CSV
+    function parseCSV(text) {
+      return text.trim().split(/\r?\n/).map(line => {
+        const result = [];
+        let cur = "", inQuotes = false;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (ch === '"') inQuotes = !inQuotes;
+          else if (ch === ',' && !inQuotes) { result.push(cur.trim()); cur = ""; }
+          else cur += ch;
+        }
+        result.push(cur.trim());
+        return result;
+      });
+    }
+
+    async function carregarDados() {
+      if (CSV_URL.includes("COLE_SEU_LINK")) {
+        document.getElementById("cal-status").textContent = "Configure o link CSV no código";
+        document.getElementById("avatar-box").innerHTML = getAvatarSVG("esbelto_serio");
+        return;
+      }
+
+      try {
+        const resp = await fetch(CSV_URL);
+        const text = await resp.text();
+        const rows = parseCSV(text);
+        if (rows.length < 2) return;
+
+        const headers = rows[0].map(h => h.toLowerCase());
+        const idxCal = headers.findIndex(h => h.includes("calorias ingeridas"));
+        const idxKm = headers.findIndex(h => h.includes("quil"));
+
+        let somaCal = 0, qtdCal = 0;
+        let somaKm = 0, qtdKm = 0;
+
+        for (let i = 1; i < rows.length; i++) {
+          const row = rows[i];
+          if (idxCal >= 0 && row[idxCal] !== "") {
+            const val = parseFloat(row[idxCal].replace(",", "."));
+            if (!isNaN(val)) { somaCal += val; qtdCal++; }
+          }
+          if (idxKm >= 0 && row[idxKm] !== "") {
+            const val = parseFloat(row[idxKm].replace(",", "."));
+            if (!isNaN(val)) { somaKm += val; qtdKm++; }
+          }
+        }
+
+        // Atualiza Tela 1 (Calorias)
+        if (qtdCal > 0) {
+          const mediaCal = somaCal / qtdCal;
+          document.getElementById("cal-avg").textContent = mediaCal.toFixed(2);
+          let tipo = "gordo", label = "Acima de 1500 kcal";
+          if (mediaCal <= 500) { tipo = "magro"; label = "Até 500 kcal"; }
+          else if (mediaCal <= 1000) { tipo = "esbelto_feliz"; label = "500.01 a 1000 kcal"; }
+          else if (mediaCal <= 1500) { tipo = "esbelto_serio"; label = "1000.01 a 1500 kcal"; }
+          document.getElementById("avatar-box").innerHTML = getAvatarSVG(tipo);
+          document.getElementById("cal-status").textContent = label;
+        } else {
+          document.getElementById("cal-status").textContent = "Sem registros de calorias";
+        }
+
+        // Atualiza Tela 2 (Caminhada)
+        if (qtdKm > 0) {
+          const mediaKm = somaKm / qtdKm;
+          const inteiro = Math.floor(mediaKm);
+          document.getElementById("walk-avg").textContent = mediaKm.toFixed(2);
+          document.getElementById("walk-nota").textContent = ESCALA_NOTA[inteiro] || (inteiro > 14 ? "Perfeito" : "Abaixo da meta");
+        } else {
+          document.getElementById("walk-nota").textContent = "Sem caminhadas";
+        }
+      } catch (e) {
+        document.getElementById("cal-status").textContent = "Erro ao carregar CSV";
+      }
+    }
+
+    // Calculadora de Minutos (lida com virada da meia-noite)
+    function calcularMinutos() {
+      const inicio = document.getElementById("sleep-start").value;
+      const fim = document.getElementById("sleep-end").value;
+      if (!inicio || !fim) return;
+
+      const [h1, m1] = inicio.split(":").map(Number);
+      const [h2, m2] = fim.split(":").map(Number);
+
+      let total1 = h1 * 60 + m1;
+      let total2 = h2 * 60 + m2;
+
+      // Se acordou no dia seguinte (ex: dormiu 23:00, acordou 07:00)
+      if (total2 < total1) {
+        total2 += 1440;
+      }
+
+      document.getElementById("calc-result").textContent = (total2 - total1) + " min";
+    }
+
+    carregarDados();
+  </script>
+</body>
+</html>
