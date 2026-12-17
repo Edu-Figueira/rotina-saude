@@ -89,14 +89,6 @@
       letter-spacing: 0.04em;
     }
 
-    .status-label {
-      font-size: 0.85rem;
-      color: var(--accent);
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      font-weight: 700;
-    }
-
     /* Tela 2: Nota da Caminhada */
     .nota-destaque {
       font-size: 2.3rem;
@@ -232,7 +224,6 @@
       <div class="sprite-box" id="avatar-box">
         <span style="color: var(--muted); font-size: 0.9rem;">Carregando...</span>
       </div>
-      <div class="status-label" id="cal-status">Iniciando...</div>
       <div class="metric-subtle" id="cal-avg">----.--</div>
       <button class="btn-refresh" onclick="carregarDados()">Atualizar dados</button>
     </section>
@@ -331,7 +322,8 @@
     }
 
     async function carregarDados() {
-      document.getElementById("cal-status").textContent = "Carregando dados...";
+      const avgEl = document.getElementById("cal-avg");
+      avgEl.textContent = "----.--";
 
       try {
         const urlSemCache = CSV_URL + (CSV_URL.includes("?") ? "&" : "?") + "_t=" + Date.now();
@@ -341,7 +333,7 @@
         const text = await resp.text();
         const rows = parseCSV(text);
         if (rows.length < 2) {
-          document.getElementById("cal-status").textContent = "Planilha sem registros";
+          avgEl.textContent = "----.--";
           return;
         }
 
@@ -377,24 +369,20 @@
         // Tela 1: Calorias + Imagem
         if (qtdCal > 0) {
           const mediaCal = somaCal / qtdCal;
-          document.getElementById("cal-avg").textContent = mediaCal.toFixed(2);
-          let spriteKey = "gordo", label = "Acima de 1500 kcal";
+          avgEl.textContent = mediaCal.toFixed(2);
+          let spriteKey = "gordo";
 
           if (mediaCal <= 500) {
             spriteKey = "magro";
-            label = "Até 500 kcal (Magro)";
           } else if (mediaCal <= 1000) {
             spriteKey = "esbelto_feliz";
-            label = "500.01 a 1000 kcal (Esbelto e Feliz)";
           } else if (mediaCal <= 1500) {
             spriteKey = "esbelto_serio";
-            label = "1000.01 a 1500 kcal (Esbelto e Sério)";
           }
 
           document.getElementById("avatar-box").innerHTML = SPRITES[spriteKey];
-          document.getElementById("cal-status").textContent = label;
         } else {
-          document.getElementById("cal-status").textContent = "Sem registros de calorias";
+          avgEl.textContent = "----.--";
         }
 
         // Tela 2: Caminhada (considerando todas as linhas registradas)
@@ -408,7 +396,7 @@
           document.getElementById("walk-nota").textContent = "Sem registros";
         }
       } catch (e) {
-        document.getElementById("cal-status").textContent = "Erro ao carregar CSV";
+        avgEl.textContent = "Erro ao carregar";
       }
     }
 
