@@ -61,8 +61,8 @@
 
     /* Home: Caixa do Homenzinho Pixel Art */
     .sprite-box {
-      width: 220px;
-      height: 250px;
+      width: 240px;
+      height: 270px;
       background: var(--card);
       border: 3px solid var(--border);
       border-radius: 16px;
@@ -70,15 +70,15 @@
       align-items: center;
       justify-content: center;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-      position: relative;
       overflow: hidden;
-      padding: 12px;
+      padding: 10px;
     }
 
     .sprite-box img {
-      max-width: 100%;
-      max-height: 100%;
+      width: 100%;
+      height: 100%;
       object-fit: contain;
+      border-radius: 10px;
       image-rendering: pixelated;
     }
 
@@ -277,7 +277,6 @@
   </nav>
 
   <script>
-    // LINK CSV DA SUA PLANILHA PUBLICADA
     const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRF3qcYrca1CW4cEXm8Oz-uieb1nkW-6mZJ49Vj11Km-GyW-6BAQ44S0PBr1wCKFaaL-hv0vXlJYfff/pub?gid=1762839828&single=true&output=csv";
 
     const ESCALA_NOTA = {
@@ -297,148 +296,11 @@
       14: "Perfeito"
     };
 
-    // Sprites exatos da imagem em formato SVG Pixel Art vetorial escalável
     const SPRITES = {
-      magro: `
-        <svg viewBox="0 0 40 70" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
-          <!-- Cabelo castanho -->
-          <rect x="14" y="2" width="12" height="12" fill="#5c3826"/>
-          <rect x="13" y="4" width="14" height="8" fill="#5c3826"/>
-          <rect x="15" y="1" width="10" height="2" fill="#3b2216"/>
-          <!-- Rosto / Pele -->
-          <rect x="15" y="10" width="10" height="10" fill="#f5caa2"/>
-          <rect x="14" y="12" width="2" height="4" fill="#f5caa2"/>
-          <rect x="24" y="12" width="2" height="4" fill="#f5caa2"/>
-          <!-- Olhos e Boca -->
-          <rect x="17" y="13" width="2" height="2" fill="#2d1d17"/>
-          <rect x="21" y="13" width="2" height="2" fill="#2d1d17"/>
-          <rect x="18" y="17" width="4" height="1" fill="#c47a50"/>
-          <!-- Pescoço -->
-          <rect x="18" y="20" width="4" height="2" fill="#e0b089"/>
-          <!-- Camisa Magro (Azul Escuro Estreito) -->
-          <rect x="15" y="22" width="10" height="18" fill="#2b3b5c"/>
-          <rect x="14" y="23" width="12" height="14" fill="#2b3b5c"/>
-          <!-- Mangas e Braços Finos -->
-          <rect x="13" y="23" width="2" height="5" fill="#2b3b5c"/>
-          <rect x="25" y="23" width="2" height="5" fill="#2b3b5c"/>
-          <rect x="13" y="28" width="1" height="12" fill="#f5caa2"/>
-          <rect x="26" y="28" width="1" height="12" fill="#f5caa2"/>
-          <!-- Calça Escura Estreita -->
-          <rect x="15" y="40" width="10" height="10" fill="#1b2336"/>
-          <rect x="15" y="50" width="4" height="14" fill="#1b2336"/>
-          <rect x="21" y="50" width="4" height="14" fill="#1b2336"/>
-          <!-- Sapatos -->
-          <rect x="14" y="64" width="5" height="3" fill="#4d3226"/>
-          <rect x="21" y="64" width="5" height="3" fill="#4d3226"/>
-        </svg>
-      `,
-      esbelto_feliz: `
-        <svg viewBox="0 0 44 70" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
-          <!-- Cabelo castanho arrepiado -->
-          <rect x="15" y="2" width="14" height="11" fill="#5c3826"/>
-          <rect x="14" y="4" width="16" height="7" fill="#5c3826"/>
-          <rect x="17" y="1" width="10" height="2" fill="#3b2216"/>
-          <!-- Rosto / Pele sorridente -->
-          <rect x="16" y="10" width="12" height="11" fill="#f5caa2"/>
-          <rect x="15" y="12" width="2" height="3" fill="#f5caa2"/>
-          <rect x="27" y="12" width="2" height="3" fill="#f5caa2"/>
-          <!-- Olhos felizes (semicírculo/curvos) -->
-          <rect x="18" y="13" width="2" height="1" fill="#2d1d17"/>
-          <rect x="24" y="13" width="2" height="1" fill="#2d1d17"/>
-          <!-- Sorriso aberto alegre -->
-          <rect x="19" y="16" width="6" height="3" fill="#ffffff"/>
-          <rect x="19" y="16" width="6" height="1" fill="#2d1d17"/>
-          <rect x="19" y="18" width="6" height="1" fill="#2d1d17"/>
-          <rect x="18" y="17" width="1" height="1" fill="#2d1d17"/>
-          <rect x="25" y="17" width="1" height="1" fill="#2d1d17"/>
-          <!-- Pescoço -->
-          <rect x="20" y="21" width="4" height="2" fill="#e0b089"/>
-          <!-- Camiseta Verde Esbelto -->
-          <rect x="14" y="23" width="16" height="17" fill="#4ade80"/>
-          <rect x="15" y="22" width="14" height="1" fill="#4ade80"/>
-          <!-- Mangas e Braços Abertos e Felizes -->
-          <rect x="11" y="23" width="4" height="6" fill="#4ade80"/>
-          <rect x="29" y="23" width="4" height="6" fill="#4ade80"/>
-          <rect x="8" y="29" width="4" height="12" fill="#f5caa2"/>
-          <rect x="32" y="29" width="4" height="12" fill="#f5caa2"/>
-          <!-- Calça Jeans -->
-          <rect x="15" y="40" width="14" height="12" fill="#253a5c"/>
-          <rect x="15" y="52" width="5" height="12" fill="#253a5c"/>
-          <rect x="24" y="52" width="5" height="12" fill="#253a5c"/>
-          <!-- Tênis -->
-          <rect x="14" y="64" width="6" height="3" fill="#3b424d"/>
-          <rect x="24" y="64" width="6" height="3" fill="#3b424d"/>
-          <rect x="15" y="65" width="5" height="1" fill="#ffffff"/>
-          <rect x="25" y="65" width="5" height="1" fill="#ffffff"/>
-        </svg>
-      `,
-      esbelto_serio: `
-        <svg viewBox="0 0 40 70" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
-          <!-- Cabelo castanho -->
-          <rect x="14" y="2" width="12" height="12" fill="#5c3826"/>
-          <rect x="13" y="4" width="14" height="8" fill="#5c3826"/>
-          <rect x="15" y="1" width="10" height="2" fill="#3b2216"/>
-          <!-- Rosto / Pele sério -->
-          <rect x="15" y="10" width="10" height="10" fill="#f5caa2"/>
-          <rect x="14" y="12" width="2" height="3" fill="#f5caa2"/>
-          <rect x="24" y="12" width="2" height="3" fill="#f5caa2"/>
-          <!-- Sobrancelhas e Olhos Sérios -->
-          <rect x="16" y="12" width="3" height="1" fill="#3b2216"/>
-          <rect x="21" y="12" width="3" height="1" fill="#3b2216"/>
-          <rect x="17" y="14" width="2" height="2" fill="#2d1d17"/>
-          <rect x="21" y="14" width="2" height="2" fill="#2d1d17"/>
-          <!-- Boca séria linha reta -->
-          <rect x="18" y="18" width="4" height="1" fill="#2d1d17"/>
-          <!-- Pescoço -->
-          <rect x="18" y="20" width="4" height="2" fill="#e0b089"/>
-          <!-- Camisa Azul Claro -->
-          <rect x="13" y="22" width="14" height="18" fill="#2575e6"/>
-          <rect x="12" y="23" width="16" height="14" fill="#2575e6"/>
-          <!-- Mangas e Braços -->
-          <rect x="11" y="23" width="2" height="6" fill="#2575e6"/>
-          <rect x="27" y="23" width="2" height="6" fill="#2575e6"/>
-          <rect x="11" y="29" width="2" height="12" fill="#f5caa2"/>
-          <rect x="27" y="29" width="2" height="12" fill="#f5caa2"/>
-          <!-- Calça Jeans Escura -->
-          <rect x="13" y="40" width="14" height="11" fill="#1f2d42"/>
-          <rect x="13" y="51" width="5" height="13" fill="#1f2d42"/>
-          <rect x="22" y="51" width="5" height="13" fill="#1f2d42"/>
-          <!-- Sapatos -->
-          <rect x="12" y="64" width="6" height="3" fill="#4d3226"/>
-          <rect x="22" y="64" width="6" height="3" fill="#4d3226"/>
-        </svg>
-      `,
-      gordo: `
-        <svg viewBox="0 0 50 70" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
-          <!-- Cabelo castanho -->
-          <rect x="18" y="3" width="14" height="11" fill="#5c3826"/>
-          <rect x="17" y="5" width="16" height="8" fill="#5c3826"/>
-          <!-- Rosto gordinho com bochechas -->
-          <rect x="17" y="11" width="16" height="12" fill="#f5caa2"/>
-          <rect x="16" y="13" width="18" height="8" fill="#f5caa2"/>
-          <!-- Olhos e Boca -->
-          <rect x="19" y="14" width="2" height="2" fill="#2d1d17"/>
-          <rect x="29" y="14" width="2" height="2" fill="#2d1d17"/>
-          <rect x="21" y="19" width="8" height="1" fill="#2d1d17"/>
-          <!-- Queixo duplo discreto -->
-          <rect x="20" y="21" width="10" height="2" fill="#e0b089"/>
-          <!-- Corpo largo / camiseta azul volumosa -->
-          <rect x="11" y="23" width="28" height="21" fill="#3b72b8"/>
-          <rect x="9" y="25" width="32" height="17" fill="#3b72b8"/>
-          <!-- Mangas e Braços largos -->
-          <rect x="8" y="25" width="4" height="8" fill="#3b72b8"/>
-          <rect x="38" y="25" width="4" height="8" fill="#3b72b8"/>
-          <rect x="7" y="33" width="3" height="10" fill="#f5caa2"/>
-          <rect x="40" y="33" width="3" height="10" fill="#f5caa2"/>
-          <!-- Calça jeans larga -->
-          <rect x="11" y="44" width="28" height="9" fill="#253247"/>
-          <rect x="12" y="53" width="11" height="11" fill="#253247"/>
-          <rect x="27" y="53" width="11" height="11" fill="#253247"/>
-          <!-- Sapatos largos -->
-          <rect x="11" y="64" width="12" height="3" fill="#4d3226"/>
-          <rect x="27" y="64" width="12" height="3" fill="#4d3226"/>
-        </svg>
-      `
+      magro: `<img src="./magro.png" alt="Magro" />`,
+      esbelto_feliz: `<img src="./esbelto-feliz.png" alt="Esbelto e feliz" />`,
+      esbelto_serio: `<img src="./esbelto-serio.png" alt="Esbelto e sério" />`,
+      gordo: `<img src="./gordo.png" alt="Gordo" />`
     };
 
     // Navegação do rodapé
@@ -493,9 +355,7 @@
         for (let i = 1; i < rows.length; i++) {
           const row = rows[i];
 
-          // Ignora linhas vazias
           if (row.every(cel => cel === "")) continue;
-
           qtdLinhas++;
 
           if (idxCal >= 0 && row[idxCal] !== "") {
@@ -514,7 +374,7 @@
           }
         }
 
-        // Atualiza Tela 1 (Calorias + Homenzinho Pixel Art)
+        // Tela 1: Calorias + Imagem
         if (qtdCal > 0) {
           const mediaCal = somaCal / qtdCal;
           document.getElementById("cal-avg").textContent = mediaCal.toFixed(2);
@@ -537,7 +397,7 @@
           document.getElementById("cal-status").textContent = "Sem registros de calorias";
         }
 
-        // Atualiza Tela 2 (Caminhada)
+        // Tela 2: Caminhada (considerando todas as linhas registradas)
         if (qtdLinhas > 0) {
           const mediaKm = somaKm / qtdLinhas;
           const inteiro = Math.floor(mediaKm);
@@ -564,7 +424,6 @@
       let total1 = h1 * 60 + m1;
       let total2 = h2 * 60 + m2;
 
-      // Trata virada da meia-noite
       if (total2 < total1) {
         total2 += 1440;
       }
@@ -572,7 +431,6 @@
       document.getElementById("calc-result").textContent = (total2 - total1) + " min";
     }
 
-    // Carrega ao abrir
     carregarDados();
   </script>
 </body>
