@@ -369,35 +369,27 @@
       });
     }
 
-    async function carregarDados() {
-      if (CSV_URL.includes("COLE_SEU_LINK")) {
-        document.getElementById("cal-status").textContent = "Configure o link CSV no código";
-        document.getElementById("avatar-box").innerHTML = getAvatarSVG("esbelto_serio");
-        return;
-      }
-
-      try {
-        const resp = await fetch(CSV_URL);
-        const text = await resp.text();
-        const rows = parseCSV(text);
-        if (rows.length < 2) return;
-
-        const headers = rows[0].map(h => h.toLowerCase());
-        const idxCal = headers.findIndex(h => h.includes("calorias ingeridas"));
-        const idxKm = headers.findIndex(h => h.includes("quil"));
-
         let somaCal = 0, qtdCal = 0;
-        let somaKm = 0, qtdKm = 0;
+        let somaKm = 0, qtdLinhas = 0;
 
         for (let i = 1; i < rows.length; i++) {
           const row = rows[i];
+
+          // Ignora linhas totalmente em branco no final do CSV
+          if (row.every(cel => cel === "")) continue;
+
+          // Conta TODAS as linhas registradas na tabela (inclusive dias sem caminhada)
+          qtdLinhas++;
+
           if (idxCal >= 0 && row[idxCal] !== "") {
             const val = parseFloat(row[idxCal].replace(",", "."));
             if (!isNaN(val)) { somaCal += val; qtdCal++; }
           }
+
+          // Se houver valor em Quilômetros, soma; se estiver vazio, conta como 0 na média geral
           if (idxKm >= 0 && row[idxKm] !== "") {
             const val = parseFloat(row[idxKm].replace(",", "."));
-            if (!isNaN(val)) { somaKm += val; qtdKm++; }
+            if (!isNaN(val)) { somaKm += val; }
           }
         }
 
@@ -416,18 +408,15 @@
         }
 
         // Atualiza Tela 2 (Caminhada)
-        if (qtdKm > 0) {
-          const mediaKm = somaKm / qtdKm;
+        // Atualiza Tela 2 (Caminhada)
+        if (qtdLinhas > 0) {
+          const mediaKm = somaKm / qtdLinhas;
           const inteiro = Math.floor(mediaKm);
           document.getElementById("walk-avg").textContent = mediaKm.toFixed(2);
-          document.getElementById("walk-nota").textContent = ESCALA_NOTA[inteiro] || (inteiro > 14 ? "Perfeito" : "Abaixo da meta");
+          document.getElementById("walk-nota").textContent = ESCALA_NOTA[inteiro] || (inteiro > 14 ? "Perfeito" : "Muito pouco para calcular☹");
         } else {
-          document.getElementById("walk-nota").textContent = "Sem caminhadas";
+          document.getElementById("walk-nota").textContent = "Sem registros";
         }
-      } catch (e) {
-        document.getElementById("cal-status").textContent = "Erro ao carregar CSV";
-      }
-    }
 
     // Calculadora de Minutos (lida com virada da meia-noite)
     function calcularMinutos() {
