@@ -449,7 +449,7 @@ async function carregarDados() {
           const inteiro = Math.floor(mediaKm);
           document.getElementById("walk-avg").textContent = mediaKm.toFixed(2);
           document.getElementById("walk-nota").textContent =
-            ESCALA_NOTA[inteiro] || (inteiro > 14 ? "Perfeito" : "Abaixo da meta");
+            ESCALA_NOTA[inteiro] || (inteiro > 14 ? "Perfeito" : "Muito pouco para calcular☹");
         } else {
           document.getElementById("walk-nota").textContent = "Sem registros";
         }
