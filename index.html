@@ -369,27 +369,56 @@
       });
     }
 
+async function carregarDados() {
+      if (CSV_URL.includes("COLE_SEU_LINK")) {
+        document.getElementById("cal-status").textContent = "Configure o link CSV no código";
+        document.getElementById("avatar-box").innerHTML = getAvatarSVG("esbelto_serio");
+        return;
+      }
+
+      document.getElementById("cal-status").textContent = "Carregando dados...";
+
+      try {
+        // Evita cache antigo do navegador ao puxar o CSV
+        const urlSemCache = CSV_URL + (CSV_URL.includes("?") ? "&" : "?") + "_t=" + Date.now();
+        const resp = await fetch(urlSemCache);
+        if (!resp.ok) throw new Error("Falha na rede");
+
+        const text = await resp.text();
+        const rows = parseCSV(text);
+        if (rows.length < 2) {
+          document.getElementById("cal-status").textContent = "Planilha sem registros";
+          return;
+        }
+
+        const headers = rows[0].map(h => h.toLowerCase());
+        const idxCal = headers.findIndex(h => h.includes("calorias ingeridas"));
+        const idxKm = headers.findIndex(h => h.includes("quil"));
+
         let somaCal = 0, qtdCal = 0;
         let somaKm = 0, qtdLinhas = 0;
 
         for (let i = 1; i < rows.length; i++) {
           const row = rows[i];
 
-          // Ignora linhas totalmente em branco no final do CSV
+          // Ignora linhas totalmente em branco
           if (row.every(cel => cel === "")) continue;
 
-          // Conta TODAS as linhas registradas na tabela (inclusive dias sem caminhada)
           qtdLinhas++;
 
           if (idxCal >= 0 && row[idxCal] !== "") {
-            const val = parseFloat(row[idxCal].replace(",", "."));
-            if (!isNaN(val)) { somaCal += val; qtdCal++; }
+            const valCal = parseFloat(row[idxCal].replace(",", "."));
+            if (!isNaN(valCal)) {
+              somaCal += valCal;
+              qtdCal++;
+            }
           }
 
-          // Se houver valor em Quilômetros, soma; se estiver vazio, conta como 0 na média geral
           if (idxKm >= 0 && row[idxKm] !== "") {
-            const val = parseFloat(row[idxKm].replace(",", "."));
-            if (!isNaN(val)) { somaKm += val; }
+            const valKm = parseFloat(row[idxKm].replace(",", "."));
+            if (!isNaN(valKm)) {
+              somaKm += valKm;
+            }
           }
         }
 
@@ -398,24 +427,36 @@
           const mediaCal = somaCal / qtdCal;
           document.getElementById("cal-avg").textContent = mediaCal.toFixed(2);
           let tipo = "gordo", label = "Acima de 1500 kcal";
-          if (mediaCal <= 500) { tipo = "magro"; label = "Até 500 kcal"; }
-          else if (mediaCal <= 1000) { tipo = "esbelto_feliz"; label = "500.01 a 1000 kcal"; }
-          else if (mediaCal <= 1500) { tipo = "esbelto_serio"; label = "1000.01 a 1500 kcal"; }
+          if (mediaCal <= 500) {
+            tipo = "magro";
+            label = "Até 500 kcal";
+          } else if (mediaCal <= 1000) {
+            tipo = "esbelto_feliz";
+            label = "500.01 a 1000 kcal";
+          } else if (mediaCal <= 1500) {
+            tipo = "esbelto_serio";
+            label = "1000.01 a 1500 kcal";
+          }
           document.getElementById("avatar-box").innerHTML = getAvatarSVG(tipo);
           document.getElementById("cal-status").textContent = label;
         } else {
           document.getElementById("cal-status").textContent = "Sem registros de calorias";
         }
 
-        // Atualiza Tela 2 (Caminhada)
+        // Atualiza Tela 2 (Caminhada — considerando todas as linhas registradas)
         if (qtdLinhas > 0) {
           const mediaKm = somaKm / qtdLinhas;
           const inteiro = Math.floor(mediaKm);
           document.getElementById("walk-avg").textContent = mediaKm.toFixed(2);
-          document.getElementById("walk-nota").textContent = ESCALA_NOTA[inteiro] || (inteiro > 14 ? "Perfeito" : "Muito pouco para calcular☹");
+          document.getElementById("walk-nota").textContent =
+            ESCALA_NOTA[inteiro] || (inteiro > 14 ? "Perfeito" : "Abaixo da meta");
         } else {
           document.getElementById("walk-nota").textContent = "Sem registros";
         }
+      } catch (e) {
+        document.getElementById("cal-status").textContent = "Erro ao carregar CSV";
+      }
+    }
 
     // Calculadora de Minutos (lida com virada da meia-noite)
     function calcularMinutos() {
