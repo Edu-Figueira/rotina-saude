@@ -54,7 +54,7 @@
       flex-direction: column;
       align-items: center;
       text-align: center;
-      gap: 16px;
+      gap: 14px;
     }
 
     .screen.active { display: flex; }
@@ -87,6 +87,32 @@
       color: var(--muted);
       font-variant-numeric: tabular-nums;
       letter-spacing: 0.04em;
+    }
+
+    /* Minilista discreta dos 3 últimos dias (sem data) */
+    .recent-cal-list {
+      width: 156px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-top: 2px;
+    }
+
+    .recent-cal-item {
+      font-size: 0.78rem;
+      color: rgba(148, 163, 184, 0.65);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.05em;
+      padding: 3px 8px;
+      border-radius: 6px;
+      border-left: 2px solid transparent;
+    }
+
+    .recent-cal-item.vigente {
+      color: #cbd5e1;
+      background: rgba(74, 222, 128, 0.07);
+      border-left-color: rgba(74, 222, 128, 0.55);
+      font-weight: 600;
     }
 
     /* Tela 2: Nota da Caminhada */
@@ -176,7 +202,7 @@
       padding: 8px 16px;
       font-size: 0.85rem;
       cursor: pointer;
-      margin-top: 10px;
+      margin-top: 6px;
     }
 
     /* Rodapé fixo */
@@ -225,6 +251,7 @@
         <span style="color: var(--muted); font-size: 0.9rem;">Carregando...</span>
       </div>
       <div class="metric-subtle" id="cal-avg">----.--</div>
+      <div class="recent-cal-list" id="recent-cal-list" aria-label="Últimas três médias calóricas"></div>
       <button class="btn-refresh" onclick="carregarDados()">Atualizar dados</button>
     </section>
 
@@ -321,9 +348,69 @@
       });
     }
 
+    // Converte datas comuns do Sheets (YYYY-MM-DD, DD/MM/YYYY, YYYY/MM/DD) em chave numérica YYYYMMDD
+    function parseDiaKey(valor) {
+      if (!valor) return null;
+      const limpo = valor.trim().split(" ")[0];
+
+      let match = limpo.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/);
+      if (match) {
+        return Number(`${match[1]}${match[2].padStart(2, "0")}${match[3].padStart(2, "0")}`);
+      }
+
+      match = limpo.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
+      if (match) {
+        return Number(`${match[3]}${match[2].padStart(2, "0")}${match[1].padStart(2, "0")}`);
+      }
+
+      return null;
+    }
+
+    function renderUltimasMedias(registrosCal) {
+      const container = document.getElementById("recent-cal-list");
+      if (!registrosCal.length) {
+        container.innerHTML = "";
+        return;
+      }
+
+      // Ordena decrescentemente por Dia; em empate, mantém a ordem da planilha (mais recente por último)
+      const ordenados = [...registrosCal].sort((a, b) => {
+        if (b.diaKey !== a.diaKey) return b.diaKey - a.diaKey;
+        return b.ordem - a.ordem;
+      });
+
+      const top3 = ordenados.slice(0, 3);
+      let somaAcumulada = 0;
+      let qtdAcumulada = 0;
+
+      // Calcula a média acumulada até cada dia para manter a mesma lógica da média vigente
+      const mediasDecrescentes = [];
+      const porOrdemAsc = [...ordenados].reverse();
+      const mapaMediaPorRef = new Map();
+
+      for (const item of porOrdemAsc) {
+        somaAcumulada += item.cal;
+        qtdAcumulada++;
+        mapaMediaPorRef.set(item.ref, somaAcumulada / qtdAcumulada);
+      }
+
+      for (const item of top3) {
+        mediasDecrescentes.push(mapaMediaPorRef.get(item.ref));
+      }
+
+      container.innerHTML = mediasDecrescentes
+        .map((media, idx) => {
+          const classe = idx === 0 ? "recent-cal-item vigente" : "recent-cal-item";
+          return `<div class="${classe}">${media.toFixed(2)}</div>`;
+        })
+        .join("");
+    }
+
     async function carregarDados() {
       const avgEl = document.getElementById("cal-avg");
+      const listEl = document.getElementById("recent-cal-list");
       avgEl.textContent = "----.--";
+      listEl.innerHTML = "";
 
       try {
         const urlSemCache = CSV_URL + (CSV_URL.includes("?") ? "&" : "?") + "_t=" + Date.now();
@@ -338,11 +425,13 @@
         }
 
         const headers = rows[0].map(h => h.toLowerCase());
+        const idxDia = headers.findIndex(h => h === "dia" || h.includes("dia"));
         const idxCal = headers.findIndex(h => h.includes("calorias ingeridas"));
         const idxKm = headers.findIndex(h => h.includes("quil"));
 
         let somaCal = 0, qtdCal = 0;
         let somaKm = 0, qtdLinhas = 0;
+        const registrosCal = [];
 
         for (let i = 1; i < rows.length; i++) {
           const row = rows[i];
@@ -355,6 +444,15 @@
             if (!isNaN(valCal)) {
               somaCal += valCal;
               qtdCal++;
+
+              const diaRaw = idxDia >= 0 ? row[idxDia] : "";
+              const diaKey = parseDiaKey(diaRaw) ?? i;
+              registrosCal.push({
+                ref: i,
+                ordem: i,
+                diaKey,
+                cal: valCal
+              });
             }
           }
 
@@ -366,7 +464,7 @@
           }
         }
 
-        // Tela 1: Calorias + Imagem
+        // Tela 1: Calorias + Imagem + Minilista
         if (qtdCal > 0) {
           const mediaCal = somaCal / qtdCal;
           avgEl.textContent = mediaCal.toFixed(2);
@@ -381,6 +479,7 @@
           }
 
           document.getElementById("avatar-box").innerHTML = SPRITES[spriteKey];
+          renderUltimasMedias(registrosCal);
         } else {
           avgEl.textContent = "----.--";
         }
@@ -391,7 +490,7 @@
           const inteiro = Math.floor(mediaKm);
           document.getElementById("walk-avg").textContent = mediaKm.toFixed(2);
           document.getElementById("walk-nota").textContent =
-            ESCALA_NOTA[inteiro] || (inteiro > 14 ? "Perfeito" : "Muito pouco para calcular ☹");
+            ESCALA_NOTA[inteiro] || (inteiro > 14 ? "Perfeito" : "Abaixo da meta");
         } else {
           document.getElementById("walk-nota").textContent = "Sem registros";
         }
