@@ -27,6 +27,7 @@
       display: flex;
       flex-direction: column;
       padding-bottom: 72px;
+      overflow-x: hidden;
     }
 
     header {
@@ -47,6 +48,7 @@
       align-items: center;
       justify-content: center;
       padding: 24px 16px;
+      width: 100%;
     }
 
     .screen {
@@ -163,12 +165,12 @@
       background: #121722;
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 10px 8px 6px;
+      padding: 10px 6px 6px;
     }
 
     .chart-box svg {
       width: 100%;
-      height: 180px;
+      height: 205px;
       display: block;
     }
 
@@ -194,21 +196,23 @@
       color: var(--muted);
     }
 
-    .diff-value.negativo { color: var(--accent); }
+    .diff-value.negativo { color: var(--blue); }
     .diff-value.zero { color: var(--muted); }
     .diff-value.positivo { color: var(--red); }
 
     /* Tela 4: Calculadora de Minutos */
     .calc-card {
       width: 100%;
+      max-width: 100%;
       background: var(--card);
       border: 3px solid var(--border);
       border-radius: 16px;
-      padding: 20px;
+      padding: 18px;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
       display: flex;
       flex-direction: column;
       gap: 14px;
+      overflow: hidden;
     }
 
     .calc-display {
@@ -232,6 +236,8 @@
       flex-direction: column;
       text-align: left;
       gap: 6px;
+      width: 100%;
+      min-width: 0;
     }
 
     .field label {
@@ -240,14 +246,18 @@
     }
 
     .field input[type="time"] {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
       background: var(--bg);
       color: var(--text);
       border: 2px solid var(--border);
       border-radius: 8px;
-      padding: 12px;
-      font-size: 1.25rem;
+      padding: 10px 8px;
+      font-size: 1.05rem;
       font-family: "Courier New", monospace;
       text-align: center;
+      display: block;
     }
 
     .btn-calc {
@@ -413,7 +423,6 @@
       gordo: `<img src="./gordo.png" alt="Gordo" />`
     };
 
-    // Navegação do rodapé
     document.querySelectorAll("nav button").forEach(btn => {
       btn.addEventListener("click", () => {
         document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
@@ -424,7 +433,6 @@
       });
     });
 
-    // Parser simples de CSV
     function parseCSV(text) {
       return text.trim().split(/\r?\n/).map(line => {
         const result = [];
@@ -465,6 +473,10 @@
       return Number.isNaN(n) ? null : n;
     }
 
+    function formatarValorNo(n) {
+      return Number.isInteger(n) ? String(n) : n.toFixed(1);
+    }
+
     function renderUltimasMedias(registrosCal) {
       const container = document.getElementById("recent-cal-list");
       if (registrosCal.length < 2) {
@@ -501,15 +513,14 @@
         return;
       }
 
-      // Últimos 4 registros ordenados por Dia (decrescente), depois invertidos para leitura cronológica
       const ordenadosDesc = [...registros].sort((a, b) => {
         if (b.diaKey !== a.diaKey) return b.diaKey - a.diaKey;
         return b.ordem - a.ordem;
       });
       const ultimos4 = ordenadosDesc.slice(0, 4).reverse();
 
-      const W = 320, H = 170;
-      const padL = 16, padR = 16, padT = 22, padB = 26;
+      const W = 328, H = 205;
+      const padL = 22, padR = 22, padT = 30, padB = 26;
       const plotW = W - padL - padR;
       const plotH = H - padT - padB;
 
@@ -532,11 +543,30 @@
 
       const pontos = ultimos4.map((r, i) => {
         const x = getX(i).toFixed(1);
-        const yIng = getY(r.ing).toFixed(1);
-        const yGast = getY(r.gast).toFixed(1);
+        const yIng = Number(getY(r.ing).toFixed(1));
+        const yGast = Number(getY(r.gast).toFixed(1));
+
+        let labelIngY = yIng - 8;
+        let labelGastY = yGast + 15;
+
+        if (Math.abs(yIng - yGast) < 18) {
+          if (yIng <= yGast) {
+            labelIngY = yIng - 9;
+            labelGastY = yGast + 15;
+          } else {
+            labelGastY = yGast - 9;
+            labelIngY = yIng + 15;
+          }
+        }
+
+        labelIngY = Math.max(12, Math.min(H - 22, labelIngY));
+        labelGastY = Math.max(12, Math.min(H - 22, labelGastY));
+
         return `
           <circle cx="${x}" cy="${yIng}" r="4" fill="#38bdf8" />
           <circle cx="${x}" cy="${yGast}" r="4" fill="#f87171" />
+          <text x="${x}" y="${labelIngY.toFixed(1)}" text-anchor="middle" fill="#7dd3fc" font-size="9.5" font-weight="600">${formatarValorNo(r.ing)}</text>
+          <text x="${x}" y="${labelGastY.toFixed(1)}" text-anchor="middle" fill="#fca5a5" font-size="9.5" font-weight="600">${formatarValorNo(r.gast)}</text>
           <text x="${x}" y="${H - 6}" text-anchor="middle" fill="#94a3b8" font-size="10">#${i + 1}</text>
         `;
       }).join("");
@@ -572,7 +602,6 @@
 
         const headers = rows[0].map(h => h.toLowerCase());
         const idxDia = headers.findIndex(h => h === "dia" || h.includes("dia"));
-        // 4ª coluna (índice 3) e 6ª coluna (índice 5) conforme estrutura do formulário/planilha
         const idxCal = headers.findIndex(h => h.includes("calorias ingeridas"));
         const colIng = idxCal >= 0 ? idxCal : 3;
         const idxGast = headers.findIndex(h => h.includes("calorias gastas") || h.includes("caminhada — calorias") || h.includes("caminhada - calorias"));
@@ -623,7 +652,6 @@
           }
         }
 
-        // Tela 1: Calorias + Imagem + Minilista
         if (qtdIng > 0) {
           const mediaIng = somaIng / qtdIng;
           avgEl.textContent = mediaIng.toFixed(2);
@@ -643,7 +671,6 @@
           avgEl.textContent = "----.--";
         }
 
-        // Tela 2: Caminhada (considerando todas as linhas registradas)
         if (qtdLinhas > 0) {
           const mediaKm = somaKm / qtdLinhas;
           const inteiro = Math.floor(mediaKm);
@@ -654,25 +681,29 @@
           document.getElementById("walk-nota").textContent = "Sem registros";
         }
 
-        // Tela 3: Gráfico dos últimos 4 registros + Diferença das médias (4ª - 6ª coluna)
         renderGraficoBalanco(registrosBalanco);
 
         const mediaIngTotal = qtdIng > 0 ? somaIng / qtdIng : 0;
         const mediaGastTotal = qtdGast > 0 ? somaGast / qtdGast : 0;
         const diferenca = mediaIngTotal - mediaGastTotal;
 
-        diffEl.textContent = diferenca.toFixed(2);
         diffEl.classList.remove("negativo", "zero", "positivo");
-        if (diferenca < 0) diffEl.classList.add("negativo");
-        else if (diferenca > 0) diffEl.classList.add("positivo");
-        else diffEl.classList.add("zero");
+        if (diferenca < 0) {
+          diffEl.textContent = `-${Math.abs(diferenca).toFixed(2)}`;
+          diffEl.classList.add("negativo");
+        } else if (diferenca > 0) {
+          diffEl.textContent = `+${diferenca.toFixed(2)}`;
+          diffEl.classList.add("positivo");
+        } else {
+          diffEl.textContent = "0.00";
+          diffEl.classList.add("zero");
+        }
       } catch (e) {
         avgEl.textContent = "Erro ao carregar";
         document.getElementById("balance-chart").innerHTML = `<span class="metric-subtle">Erro ao carregar CSV</span>`;
       }
     }
 
-    // Calculadora de Minutos
     function calcularMinutos() {
       const inicio = document.getElementById("sleep-start").value;
       const fim = document.getElementById("sleep-end").value;
