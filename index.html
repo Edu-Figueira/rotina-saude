@@ -13,6 +13,8 @@
       --muted: #94a3b8;
       --nav-bg: #0d1017;
       --border: #2a3347;
+      --blue: #38bdf8;
+      --red: #f87171;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -120,7 +122,83 @@
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
     }
 
-    /* Tela 3: Calculadora de Minutos */
+    /* Tela 3: Balanço Calórico */
+    .balance-card {
+      width: 100%;
+      background: var(--card);
+      border: 3px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .chart-legend {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    .legend-dot.blue { background: var(--blue); }
+    .legend-dot.red { background: var(--red); }
+
+    .chart-box {
+      width: 100%;
+      background: #121722;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 8px 6px;
+    }
+
+    .chart-box svg {
+      width: 100%;
+      height: 180px;
+      display: block;
+    }
+
+    .diff-box {
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .diff-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+
+    .diff-value {
+      font-size: 2.1rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--muted);
+    }
+
+    .diff-value.negativo { color: var(--accent); }
+    .diff-value.zero { color: var(--muted); }
+    .diff-value.positivo { color: var(--red); }
+
+    /* Tela 4: Calculadora de Minutos */
     .calc-card {
       width: 100%;
       background: var(--card);
@@ -197,7 +275,7 @@
       margin-top: 6px;
     }
 
-    /* Rodapé fixo */
+    /* Rodapé fixo com 4 abas */
     nav {
       position: fixed;
       bottom: 0;
@@ -207,7 +285,7 @@
       background: var(--nav-bg);
       border-top: 1px solid var(--border);
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       z-index: 100;
     }
 
@@ -215,7 +293,7 @@
       background: transparent;
       border: none;
       color: var(--muted);
-      font-size: 0.8rem;
+      font-size: 0.75rem;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -229,7 +307,7 @@
       font-weight: 700;
     }
 
-    nav button span.icon { font-size: 1.25rem; }
+    nav button span.icon { font-size: 1.2rem; }
   </style>
 </head>
 <body>
@@ -254,7 +332,25 @@
       <button class="btn-refresh" onclick="carregarDados()">Atualizar dados</button>
     </section>
 
-    <!-- TELA 3: CALCULADORA DE MINUTOS -->
+    <!-- TELA 3: BALANÇO CALÓRICO -->
+    <section id="screen-balance" class="screen">
+      <div class="balance-card">
+        <div class="chart-legend">
+          <span class="legend-item"><span class="legend-dot blue"></span>Ingeridas</span>
+          <span class="legend-item"><span class="legend-dot red"></span>Gastas</span>
+        </div>
+        <div class="chart-box" id="balance-chart">
+          <span class="metric-subtle">Carregando gráfico...</span>
+        </div>
+        <div class="diff-box">
+          <span class="diff-label">Média ingerida − Média gasta</span>
+          <div class="diff-value zero" id="balance-diff">0.00</div>
+        </div>
+      </div>
+      <button class="btn-refresh" onclick="carregarDados()">Atualizar dados</button>
+    </section>
+
+    <!-- TELA 4: CALCULADORA DE MINUTOS -->
     <section id="screen-calc" class="screen">
       <div class="calc-card">
         <div class="calc-display" id="calc-result">0 min</div>
@@ -279,6 +375,10 @@
     <button data-target="screen-walk" data-title="Média de Caminhada">
       <span class="icon">🚶</span>
       <span>Caminhada</span>
+    </button>
+    <button data-target="screen-balance" data-title="Balanço Calórico">
+      <span class="icon">📊</span>
+      <span>Balanço</span>
     </button>
     <button data-target="screen-calc" data-title="Calculadora de Minutos">
       <span class="icon">🧮</span>
@@ -340,7 +440,6 @@
       });
     }
 
-    // Converte datas comuns do Sheets (YYYY-MM-DD, DD/MM/YYYY, YYYY/MM/DD) em chave numérica YYYYMMDD
     function parseDiaKey(valor) {
       if (!valor) return null;
       const limpo = valor.trim().split(" ")[0];
@@ -358,6 +457,14 @@
       return null;
     }
 
+    function parseNumero(valor) {
+      if (valor === undefined || valor === null) return null;
+      const limpo = String(valor).trim().replace(",", ".");
+      if (limpo === "") return null;
+      const n = Number(limpo);
+      return Number.isNaN(n) ? null : n;
+    }
+
     function renderUltimasMedias(registrosCal) {
       const container = document.getElementById("recent-cal-list");
       if (registrosCal.length < 2) {
@@ -365,15 +472,12 @@
         return;
       }
 
-      // Ordena decrescentemente por Dia; em empate, mantém a ordem da planilha (mais recente por último)
       const ordenados = [...registrosCal].sort((a, b) => {
         if (b.diaKey !== a.diaKey) return b.diaKey - a.diaKey;
         return b.ordem - a.ordem;
       });
 
-      // Pula o registro vigente (índice 0) e pega apenas os dois dias anteriores
       const anteriores = ordenados.slice(1, 3);
-
       let somaAcumulada = 0;
       let qtdAcumulada = 0;
       const porOrdemAsc = [...ordenados].reverse();
@@ -390,9 +494,67 @@
         .join("");
     }
 
+    function renderGraficoBalanco(registros) {
+      const box = document.getElementById("balance-chart");
+      if (!registros.length) {
+        box.innerHTML = `<span class="metric-subtle">Sem registros suficientes</span>`;
+        return;
+      }
+
+      // Últimos 4 registros ordenados por Dia (decrescente), depois invertidos para leitura cronológica
+      const ordenadosDesc = [...registros].sort((a, b) => {
+        if (b.diaKey !== a.diaKey) return b.diaKey - a.diaKey;
+        return b.ordem - a.ordem;
+      });
+      const ultimos4 = ordenadosDesc.slice(0, 4).reverse();
+
+      const W = 320, H = 170;
+      const padL = 16, padR = 16, padT = 22, padB = 26;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      const vals = ultimos4.flatMap(r => [r.ing, r.gast]);
+      const maxVal = Math.max(100, ...vals);
+
+      const getX = (i) => {
+        if (ultimos4.length === 1) return padL + plotW / 2;
+        return padL + (i / (ultimos4.length - 1)) * plotW;
+      };
+      const getY = (v) => padT + plotH - (v / maxVal) * plotH;
+
+      const ptsIng = ultimos4.map((r, i) => `${getX(i).toFixed(1)},${getY(r.ing).toFixed(1)}`).join(" ");
+      const ptsGast = ultimos4.map((r, i) => `${getX(i).toFixed(1)},${getY(r.gast).toFixed(1)}`).join(" ");
+
+      const gridLines = [0, 0.5, 1].map(ratio => {
+        const y = (padT + plotH * (1 - ratio)).toFixed(1);
+        return `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#253046" stroke-dasharray="3 3" stroke-width="1" />`;
+      }).join("");
+
+      const pontos = ultimos4.map((r, i) => {
+        const x = getX(i).toFixed(1);
+        const yIng = getY(r.ing).toFixed(1);
+        const yGast = getY(r.gast).toFixed(1);
+        return `
+          <circle cx="${x}" cy="${yIng}" r="4" fill="#38bdf8" />
+          <circle cx="${x}" cy="${yGast}" r="4" fill="#f87171" />
+          <text x="${x}" y="${H - 6}" text-anchor="middle" fill="#94a3b8" font-size="10">#${i + 1}</text>
+        `;
+      }).join("");
+
+      box.innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Gráfico de calorias ingeridas e gastas nos últimos 4 registros">
+          ${gridLines}
+          <polyline fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" points="${ptsIng}" />
+          <polyline fill="none" stroke="#f87171" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" points="${ptsGast}" />
+          ${pontos}
+        </svg>
+      `;
+    }
+
     async function carregarDados() {
       const avgEl = document.getElementById("cal-avg");
       const listEl = document.getElementById("recent-cal-list");
+      const diffEl = document.getElementById("balance-diff");
       avgEl.textContent = "----.--";
       listEl.innerHTML = "";
 
@@ -410,55 +572,68 @@
 
         const headers = rows[0].map(h => h.toLowerCase());
         const idxDia = headers.findIndex(h => h === "dia" || h.includes("dia"));
+        // 4ª coluna (índice 3) e 6ª coluna (índice 5) conforme estrutura do formulário/planilha
         const idxCal = headers.findIndex(h => h.includes("calorias ingeridas"));
+        const colIng = idxCal >= 0 ? idxCal : 3;
+        const idxGast = headers.findIndex(h => h.includes("calorias gastas") || h.includes("caminhada — calorias") || h.includes("caminhada - calorias"));
+        const colGast = idxGast >= 0 ? idxGast : 5;
         const idxKm = headers.findIndex(h => h.includes("quil"));
 
-        let somaCal = 0, qtdCal = 0;
+        let somaIng = 0, qtdIng = 0;
+        let somaGast = 0, qtdGast = 0;
         let somaKm = 0, qtdLinhas = 0;
+
         const registrosCal = [];
+        const registrosBalanco = [];
 
         for (let i = 1; i < rows.length; i++) {
           const row = rows[i];
-
           if (row.every(cel => cel === "")) continue;
           qtdLinhas++;
 
-          if (idxCal >= 0 && row[idxCal] !== "") {
-            const valCal = parseFloat(row[idxCal].replace(",", "."));
-            if (!isNaN(valCal)) {
-              somaCal += valCal;
-              qtdCal++;
+          const diaRaw = idxDia >= 0 ? row[idxDia] : "";
+          const diaKey = parseDiaKey(diaRaw) ?? i;
 
-              const diaRaw = idxDia >= 0 ? row[idxDia] : "";
-              const diaKey = parseDiaKey(diaRaw) ?? i;
-              registrosCal.push({
-                ref: i,
-                ordem: i,
-                diaKey,
-                cal: valCal
-              });
-            }
+          const valIng = parseNumero(row[colIng]);
+          const valGast = parseNumero(row[colGast]);
+
+          if (valIng !== null) {
+            somaIng += valIng;
+            qtdIng++;
+            registrosCal.push({ ref: i, ordem: i, diaKey, cal: valIng });
           }
 
-          if (idxKm >= 0 && row[idxKm] !== "") {
-            const valKm = parseFloat(row[idxKm].replace(",", "."));
-            if (!isNaN(valKm)) {
-              somaKm += valKm;
-            }
+          if (valGast !== null) {
+            somaGast += valGast;
+            qtdGast++;
+          }
+
+          if (valIng !== null || valGast !== null) {
+            registrosBalanco.push({
+              ordem: i,
+              diaKey,
+              ing: valIng ?? 0,
+              gast: valGast ?? 0
+            });
+          }
+
+          if (idxKm >= 0) {
+            const valKm = parseNumero(row[idxKm]);
+            if (valKm !== null) somaKm += valKm;
           }
         }
 
-        // Tela 1: Calorias + Imagem + Minilista (2 dias anteriores)
-        if (qtdCal > 0) {
-          const mediaCal = somaCal / qtdCal;
-          avgEl.textContent = mediaCal.toFixed(2);
+        // Tela 1: Calorias + Imagem + Minilista
+        if (qtdIng > 0) {
+          const mediaIng = somaIng / qtdIng;
+          avgEl.textContent = mediaIng.toFixed(2);
           let spriteKey = "gordo";
 
-          if (mediaCal <= 500) {
+          if (mediaIng <= 500) {
             spriteKey = "magro";
-          } else if (mediaCal <= 1000) {
+          } else if (mediaIng <= 1000) {
             spriteKey = "esbelto_feliz";
-          } else if (mediaCal <= 1500) {
+          } else if (mediaIng <= 1500) {
             spriteKey = "esbelto_serio";
           }
 
@@ -474,12 +649,26 @@
           const inteiro = Math.floor(mediaKm);
           document.getElementById("walk-avg").textContent = mediaKm.toFixed(2);
           document.getElementById("walk-nota").textContent =
-            ESCALA_NOTA[inteiro] || (inteiro > 14 ? "Perfeito" : "Abaixo da meta");
+            ESCALA_NOTA[inteiro] || (inteiro > 14 ? "Perfeito" : "Muito pouco para calcular ☹");
         } else {
           document.getElementById("walk-nota").textContent = "Sem registros";
         }
+
+        // Tela 3: Gráfico dos últimos 4 registros + Diferença das médias (4ª - 6ª coluna)
+        renderGraficoBalanco(registrosBalanco);
+
+        const mediaIngTotal = qtdIng > 0 ? somaIng / qtdIng : 0;
+        const mediaGastTotal = qtdGast > 0 ? somaGast / qtdGast : 0;
+        const diferenca = mediaIngTotal - mediaGastTotal;
+
+        diffEl.textContent = diferenca.toFixed(2);
+        diffEl.classList.remove("negativo", "zero", "positivo");
+        if (diferenca < 0) diffEl.classList.add("negativo");
+        else if (diferenca > 0) diffEl.classList.add("positivo");
+        else diffEl.classList.add("zero");
       } catch (e) {
         avgEl.textContent = "Erro ao carregar";
+        document.getElementById("balance-chart").innerHTML = `<span class="metric-subtle">Erro ao carregar CSV</span>`;
       }
     }
 
